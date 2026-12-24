@@ -1,0 +1,11 @@
+[Unit]
+Description=What all the previews of this server may take, together
+
+# The sites in service come first: previews only get what they leave.
+# To change a limit: systemctl edit sitespreviews.slice
+[Slice]
+MemoryMax=25%
+MemorySwapMax=512M
+TasksMax=2048
+CPUWeight=20
+IOWeight=20

@@ -1,0 +1,29 @@
+{
+  "//": [
+    "Copy this file to customize.json, change what you want, delete the rest, then start the server again.",
+    "customize.json is yours: git ignores it, so a new version of the project never conflicts with it.",
+    "The browser receives all of it before the login. Never put a password or a key here."
+  ],
+
+  "//name": "Shown in the sidebar, on the login page and in the title of the browser tab. 40 characters at most.",
+  "name": "GHZ Deploy",
+
+  "//logo": "null draws the logo of the project, or the initials of your name if you change it. Or 1 to 3 letters or digits, or an image next to this file: \"customize.logo.svg\" or \"customize.logo.png\".",
+  "logo": null,
+
+  "//accent": "null keeps the color of the theme. Or \"#1f63d6\", or one per mode: { \"light\": \"#1f63d6\", \"dark\": \"#4c8dff\" }.",
+  "accent": null,
+
+  "//theme": "A file of public/themes/, without .css. Each browser can pick another one in Settings.",
+  "theme": "ghz",
+
+  "//mode": "\"dark\" or \"light\", until someone changes it in the sidebar.",
+  "mode": "dark",
+
+  "//sections": "The sections of a project, in this order. Each group is separated by a line. Take one out to hide it. A section without data is never shown.",
+  "sections": [
+    ["overview", "deployments", "logs", "runtime"],
+    ["analytics", "reading", "speed"],
+    ["variables", "server", "settings"]
+  ]
+}

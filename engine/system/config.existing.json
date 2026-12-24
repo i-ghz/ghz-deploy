@@ -1,0 +1,6 @@
+{
+  "server": { "name": "my server" },
+  "paths": { "routes": "/opt/proxy/routes" },
+  "proxy": { "mode": "existing", "container": "traefik", "address": "127.0.0.1:8080" },
+  "sites": {}
+}

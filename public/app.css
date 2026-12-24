@@ -1,0 +1,15 @@
+/* The dashboard's components, one file each in styles/. They only use the variables of the theme (themes/*.css). */
+@import url('styles/base.css');
+@import url('styles/layout.css');
+@import url('styles/controls.css');
+@import url('styles/card.css');
+@import url('styles/table.css');
+@import url('styles/chart.css');
+@import url('styles/drawer.css');
+@import url('styles/login.css');
+@import url('styles/picker.css');
+@import url('styles/editor.css');
+@import url('styles/deploys.css');
+@import url('styles/dialog.css');
+@import url('styles/import.css');
+@import url('styles/site-icon.css');

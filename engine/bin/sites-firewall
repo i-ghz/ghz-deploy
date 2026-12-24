@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# What Docker leaves open. It writes its own ACCEPT rules and goes around UFW, so the first two run in DOCKER-USER, before them.
+#   from the Internet to a container   nothing, except ports 80 and 443 when the proxy is open to the Internet (proxy.mode "direct")
+#   from a container to the cloud      not the address where a provider gives out the keys of the server
+#   from a container to this server    nothing (SSH, a database that listens here), except firewall.hostPorts
+# The settings are in /etc/sites/config.json.
+set -euo pipefail
+
+# -I: run by hand from a folder of someone else, Python would take their json.py for its own.
+SETTINGS=$(python3 -I -c '
+import json
+c = json.load(open("/etc/sites/config.json"))
+print(c.get("proxy", {}).get("mode", "tunnel"), *map(int, c.get("firewall", {}).get("hostPorts", [])))')
+read -r MODE OPEN <<<"$SETTINGS"
+WEB=''
+if [[ $MODE == direct ]]; then WEB='80 443'; fi
+
+# first <chain> <rule>: added once, at the top of a chain that belongs to someone else.
+first() {
+  local chain=$1
+  shift
+  "$cmd" -w -C "$chain" "$@" 2>/dev/null || "$cmd" -w -I "$chain" 1 "$@"
+}
+# A chain of ours, empty.
+fresh() {
+  "$cmd" -w -N "$1" 2>/dev/null || true
+  "$cmd" -w -F "$1"
+  "$cmd" -w -A "$1" -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+}
+
+# Where each cloud answers with the keys of a server: nearly all of them in 169.254.0.0/16, then Alibaba, and the second
+# one of Azure, which only the agent of the server needs, not a container. In IPv6: AWS, Google, Oracle, Scaleway.
+for cmd in iptables ip6tables; do
+  if [[ $cmd == iptables ]]; then
+    family=-4 ping=icmp cloud='169.254.0.0/16 100.100.100.200/32 168.63.129.16/32'
+  else
+    [[ -e /proc/net/if_inet6 ]] || continue # a server without IPv6
+    family=-6 ping=ipv6-icmp cloud='fd00:ec2::254/128 fd20:ce::254/128 fd00:c1::a9fe:a9fe/128 fd00:42::42/128'
+  fi
+
+  # Every interface that leads to the Internet: a server may have two.
+  public=$(ip "$family" route show default | awk '{for (i=1; i<NF; i++) if ($i == "dev") print $(i+1)}' | sort -u)
+  if [[ -z $public && $cmd == iptables ]]; then
+    echo "no default route: the public interface is unknown" >&2
+    exit 1
+  fi
+  fresh SITES-INGRESS
+  for address in $cloud; do
+    "$cmd" -w -A SITES-INGRESS -d "$address" -p tcp --dport 80 -j DROP
+  done
+  for from in $public; do
+    for port in $WEB; do
+      "$cmd" -w -A SITES-INGRESS -i "$from" -p tcp -m conntrack --ctorigdstport "$port" --ctdir ORIGINAL -j RETURN
+    done
+    "$cmd" -w -A SITES-INGRESS -i "$from" -o 'br+' -j DROP
+    "$cmd" -w -A SITES-INGRESS -i "$from" -o docker0 -j DROP
+  done
+  "$cmd" -w -N DOCKER-USER 2>/dev/null || true
+  first DOCKER-USER -j SITES-INGRESS
+
+  fresh SITES-HOST
+  # The server itself may reach the Internet through a bridge named br0, which 'br+' below also matches: SSH must stay open.
+  for from in $public; do
+    "$cmd" -w -A SITES-HOST -i "$from" -j RETURN
+  done
+  "$cmd" -w -A SITES-HOST -p "$ping" -j RETURN
+  for port in $WEB $OPEN; do
+    "$cmd" -w -A SITES-HOST -p tcp --dport "$port" -j RETURN
+  done
+  "$cmd" -w -A SITES-HOST -j DROP
+  for inside in 'br+' docker0; do
+    first INPUT -i "$inside" -j SITES-HOST
+  done
+done

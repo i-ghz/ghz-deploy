@@ -1,0 +1,11 @@
+# What never enters the image. Add the folders of the repo that are not the site.
+.git
+.github
+.next
+node_modules
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.log
+**/.npmrc.*

@@ -1,0 +1,11 @@
+[Unit]
+Description=Read what was asked on the dashboard
+After=docker.service
+# With a limit, someone who writes in the folder without end would stop the path unit for good. The command lasts one second at
+# least, so it never starts more often than that.
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/sites requests
+TimeoutStartSec=120

@@ -1,0 +1,13 @@
+body:has(.drawer[open]) { overflow: hidden; }
+.drawer {
+  position: fixed; inset: 0 0 0 auto; width: min(540px, 100%); max-width: 100%;
+  margin: 0; max-height: none; height: 100%; background: var(--panel); color: var(--text);
+  border: 0; border-left: 1px solid var(--line); padding: 0 var(--pad) var(--pad);
+  overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere;
+}
+.drawer::backdrop { background: var(--veil); }
+.drawer-head {
+  position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; gap: var(--md);
+  align-items: center; background: var(--panel); padding-block: var(--pad); border-bottom: 1px solid var(--line);
+}
+.drawer-head button { flex: none; }

@@ -1,0 +1,33 @@
+/* "New project" (ui/blocks/import.js): the repos and the form, then the steps left (ui/blocks/steps.js) and what is copied (ui/bricks/copy.js). */
+.repos { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-ctrl); }
+.repos li { position: relative; display: flex; align-items: center; gap: var(--md) var(--lg); padding: var(--lg); border-bottom: 1px solid var(--line); }
+.repos li:last-child { border: 0; }
+.repos li[hidden], .repos:not(:has(li:not([hidden]))) { display: none; }
+.repos li:hover { background: color-mix(in srgb, var(--soft) 50%, var(--clear)); }
+.repos li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.repos a { font-weight: 500; text-decoration: none; }
+.repos .cover::after { border-radius: var(--r-ctrl); }
+.repos .tag { white-space: normal; }
+.missing { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--md) var(--lg); margin-top: var(--gap); }
+.missing > div { flex: 1 1 18em; }
+
+@media (max-width: 540px) { .card > header input.search { flex: 1 0 100%; max-width: none; } }
+
+.form .block > label { font-weight: 600; font-size: var(--body); }
+.form .submit { display: flex; flex-wrap: wrap; align-items: center; gap: var(--md) var(--lg); }
+.form .submit > span { flex: 1 1 14em; }
+.form > .error:empty { display: none; }
+.field[aria-invalid], .chips:has([aria-invalid]) { border-color: var(--bad); }
+
+.steps { display: grid; gap: var(--xl); margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.steps li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--md); padding-left: calc(var(--xl) + var(--lg)); counter-increment: step; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: var(--xl); height: var(--xl);
+  border: 1px solid var(--line-strong); border-radius: var(--round); font-size: var(--small); color: var(--text-soft);
+}
+.steps h3 { font-size: var(--font-size); line-height: var(--xl); }
+.steps p { margin: 0; }
+
+.copy { display: flex; align-items: center; justify-content: space-between; gap: var(--md); padding: var(--sm) var(--sm) var(--sm) var(--lg); border: 1px solid var(--line); border-radius: var(--r-ctrl); background: var(--soft); }
+.copy code { min-width: 0; font: var(--body)/1.6 var(--mono); overflow-wrap: anywhere; }
+.copy .pill { flex: none; }

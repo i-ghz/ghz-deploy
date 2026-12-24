@@ -1,0 +1,44 @@
+/* Buttons, fields and tags. Dropdowns are in picker.css. */
+.pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--md);
+  min-height: var(--control); padding: var(--sm) var(--lg);
+  font-weight: 500; text-decoration: none; color: var(--text); background: var(--panel);
+  border: 1px solid var(--line-strong); border-radius: var(--r-ctrl);
+}
+.pill:hover { background: var(--soft); }
+.pill.primary { background: var(--accent); color: var(--on-accent, var(--panel)); border-color: var(--accent); }
+.pill.primary:hover { opacity: .85; }
+.pill.danger { color: var(--bad); }
+.pill:disabled { color: var(--dim); border-color: var(--line); background: var(--clear); cursor: default; }
+/* A button that is only an icon. */
+.ghost { display: inline-flex; align-items: center; justify-content: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--r-ctrl); background: var(--clear); }
+.ghost .icon { font-size: var(--heading); }
+.dot { display: inline-block; width: var(--md); height: var(--md); border-radius: var(--round); background: var(--green); margin-right: var(--sm); }
+input.field, textarea.field, select.field {
+  width: 100%; padding: var(--md) var(--lg); border: 1px solid var(--line-strong); border-radius: var(--r-ctrl); background: var(--panel); font-weight: 400;
+}
+input.search { max-width: 260px; }
+textarea.field { font: var(--small)/1.6 var(--mono); min-height: 280px; resize: vertical; }
+label.block { display: grid; min-width: 0; gap: var(--sm); font-weight: 600; font-size: var(--body); }
+form.card { display: grid; gap: var(--gap); grid-template-columns: minmax(0, 1fr); }
+form.card.narrow { max-width: 460px; }
+.tag {
+  display: inline-flex; align-items: center; gap: var(--xs); padding: var(--xs) var(--sm);
+  font-size: var(--small); font-weight: 500; border-radius: var(--r-bar);
+  background: var(--soft); color: var(--text-soft); white-space: nowrap;
+}
+.tag.green { background: var(--green-soft); color: var(--green); }
+.tag.amber { background: var(--amber-soft); color: var(--amber); }
+.tag.blue { background: var(--blue-soft); color: var(--blue); }
+.tag.red { background: var(--bad-soft); color: var(--bad); }
+pre.code { margin: 0; padding: var(--lg); border-radius: var(--r-ctrl); background: var(--soft); border: 1px solid var(--line); overflow-x: auto; font: var(--small)/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* What is on screen while the answer to a new question comes. */
+#view { transition: opacity .15s ease; }
+#view[aria-busy='true'] { opacity: .55; }
+@media (prefers-reduced-motion: reduce) { #view { transition: none; } }
+
+@media (max-width: 900px) {
+  .pill, .combo-button, input.field, select.field { min-height: var(--tap); }
+  input.field, textarea.field, select.field { font-size: 16px; }
+}

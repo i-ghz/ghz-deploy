@@ -1,0 +1,34 @@
+# One Next.js site. Only the `sites` command starts and updates it: SITE_IMAGE is the release it puts in service.
+services:
+  {{service}}:
+    image: ${SITE_IMAGE:?use the sites command, not docker compose}
+    build:
+      context: ${SITE_SOURCE:-.}
+      dockerfile: {{folder}}/Dockerfile
+      secrets: [buildenv]
+    container_name: {{container}}
+    restart: unless-stopped
+    env_file: runtime.env
+    user: "1000:1000"
+    read_only: true
+    # The only places Next.js writes: its image cache, and the pages it builds again while running. In memory, so they
+    # count in mem_limit and start empty after each deployment.
+    tmpfs:
+      - /tmp:size=64m
+      - /app/.next/cache:uid=1000,gid=1000,size=256m
+      - /app/.next/server/route-cache:uid=1000,gid=1000,size=128m
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 1g
+    cpus: 2
+    pids_limit: 256
+    # Without it, Docker may keep all that the app prints, up to a full disk.
+    logging: { driver: local, options: { max-size: 20m, max-file: "5" } }
+    networks: [edge]
+secrets:
+  buildenv:
+    file: {{folder}}/build.env
+networks:
+  edge:
+    external: true
+    name: {{network}}

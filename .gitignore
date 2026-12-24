@@ -1,0 +1,13 @@
+data/
+node_modules/
+.env
+*.db
+*.db-wal
+*.db-shm
+.DS_Store
+vercel-export/
+
+# Yours, never in the project: customize.json, its logo, and the words npm run check:public must not find.
+/customize.*
+!/customize.example.json
+.private-words

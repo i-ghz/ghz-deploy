@@ -1,0 +1,47 @@
+name: Something does not work
+description: The dashboard, the tracker, the engine or its installation does something else than what the documents say.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If it is a security problem, stop here: it is reported in private, in the Security tab of this repository.
+        Issues are public: replace the names, domains, emails and addresses that you do not want to see here.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part
+      options:
+        - Dashboard
+        - Tracker or reports
+        - Engine (the sites command)
+        - Installation or update
+        - Documents
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The release, or what `git rev-parse --short HEAD` answers in your copy of the project.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, step by step, what you expected, and what you got. If the demo shows it too (`npm run demo`), say so.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: What the machine says
+      description: For the engine, `sudo sites doctor` and the command that failed. For the dashboard, the last lines of its log. Read them before you paste them.
+      render: text
+  - type: input
+    id: where
+    attributes:
+      label: Where it runs
+      description: The system, the mode of the engine (direct, tunnel, existing), Docker or not, what is in front of the dashboard, and the browser if it is about a page.
+      placeholder: Ubuntu 24.04, tunnel, dashboard in Docker behind Traefik, Firefox

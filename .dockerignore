@@ -1,0 +1,13 @@
+# Only what the Dockerfile copies is given to Docker: a .env, a database or a note left in this folder never is.
+*
+!package.json
+!server.mjs
+!customize.json
+!customize.*.svg
+!customize.*.png
+!lib
+!routes
+!public
+!scripts
+**/.DS_Store
+**/*.db*

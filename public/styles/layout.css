@@ -1,0 +1,92 @@
+/* The frame (ui/frame.js): sidebar, top bar. Then the bar of a page (ui/context.js) and its blocks (ui/bricks/layout.js). */
+.side {
+  position: fixed; inset: 0 auto 0 0; z-index: 20; width: var(--side); display: flex; flex-direction: column; gap: var(--md);
+  padding: var(--md) var(--lg) var(--lg); background: var(--bg); border-right: 1px solid var(--line); overflow-y: auto; overscroll-behavior: contain;
+}
+.side-head { display: flex; align-items: center; justify-content: space-between; min-height: var(--control); }
+.brand { display: flex; align-items: center; gap: var(--md); min-width: 0; font-weight: 600; letter-spacing: var(--tight); overflow-wrap: anywhere; }
+.brand .wordmark { display: block; height: var(--xl); width: auto; }
+.brand img { flex: none; width: var(--xl); height: var(--xl); object-fit: contain; }
+.side-head > a { min-width: 0; padding-inline: var(--sm); text-decoration: none; }
+.side-find {
+  display: flex; align-items: center; gap: var(--md); min-height: var(--control); padding-inline: var(--md);
+  color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-ctrl);
+}
+.side-find:focus-within { outline: 2px solid var(--ring); outline-offset: var(--xs); }
+.side-find input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: var(--clear); color: var(--text); }
+.side-find input::placeholder { color: var(--muted); }
+.side-find kbd { padding: 0 var(--sm); font: var(--tiny)/1.6 var(--font); border: 1px solid var(--line); border-radius: var(--r-bar); }
+.side-find:focus-within kbd { visibility: hidden; }
+.side nav { display: grid; gap: var(--xs); }
+.side hr { width: 100%; margin: var(--md) 0; border: 0; border-top: 1px solid var(--line); }
+.side nav a, .side-back, .side-foot button {
+  display: flex; align-items: center; gap: var(--lg); width: 100%; min-width: 0; min-height: var(--row); padding: var(--unit) var(--md);
+  color: var(--text-soft); background: var(--clear); border: 0; border-radius: var(--r-ctrl); text-align: left; text-decoration: none;
+}
+.side nav a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side nav a small { margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--small); color: var(--muted); }
+.side nav a:hover, .side-back:hover, .side-foot button:hover { color: var(--text); background: var(--soft); }
+.side nav [aria-current='page'] { color: var(--text); background: var(--soft); font-weight: 500; }
+.side nav p { margin: 0; padding: var(--md); }
+.side-foot { display: grid; gap: var(--xs); margin-top: auto; padding-top: var(--gap); }
+
+.screen { margin-left: var(--side); }
+.top {
+  position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--md);
+  min-height: var(--header); padding-inline: var(--gap); border-bottom: 1px solid var(--line); background: var(--glass);
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+}
+.top > * { grid-row: 1; }
+.top .combo { grid-column: 1; justify-self: start; max-width: 100%; }
+.top h1 { grid-column: 2; font-size: var(--font-size); letter-spacing: normal; text-align: center; }
+.offline { padding: var(--md) var(--edge); text-align: center; font-size: var(--body); background: var(--amber-soft); color: var(--amber); }
+.offline:empty { display: none; }
+main { max-width: calc(var(--measure) + 2 * var(--edge)); margin: auto; padding: var(--gap) var(--edge) calc(2 * var(--xl)); }
+.page-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--md) var(--gap); min-height: var(--control); margin-bottom: var(--gap); }
+.page-bar:not(:has(*)) { display: none; }
+.bar-end { display: flex; flex-wrap: wrap; gap: var(--md); margin-left: auto; }
+.period { margin-left: auto; flex: none; }
+.site-link { display: inline-flex; align-items: center; gap: var(--md); min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+.site-link a { text-decoration: none; }
+.site-link a:hover { text-decoration: underline; }
+.site-link .icon { width: 1em; color: var(--muted); }
+.online { color: var(--muted); white-space: nowrap; }
+.online:empty { display: none; }
+.site-link + .online:not(:empty) { padding-left: var(--gap); border-left: 1px solid var(--line); }
+#menu-open, #menu-close, .side-veil { display: none; }
+html { scroll-padding-top: calc(var(--header) + var(--gap)); }
+
+.blocks { display: grid; gap: var(--gap); grid-template-columns: repeat(6, minmax(0, 1fr)); }
+#view, .slot { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
+.slot { grid-column: span 6; }
+.slot:empty { display: none; }
+.slot.half { grid-column: span 3; }
+.slot.third { grid-column: span 2; }
+@media (max-width: 1180px) {
+  .slot.third { grid-column: span 3; }
+  .slot.third:nth-last-child(1):nth-child(odd) { grid-column: span 6; }
+}
+@media (max-width: 1040px) {
+  .slot.half, .slot.third { grid-column: span 6; }
+}
+/* On a phone the sidebar is a menu: hidden, then over the page. */
+@media (max-width: 900px) {
+  .screen { margin-left: 0; }
+  .side { width: min(320px, 86vw); padding-bottom: calc(var(--lg) + env(safe-area-inset-bottom)); visibility: hidden; transform: translateX(-100%); }
+  .side nav a, .side-back, .side-foot button, .side-find { min-height: var(--tap); }
+  .side-find kbd { display: none; }
+  .side-find input { font-size: 16px; }
+  .menu .side { visibility: visible; transform: none; transition: transform .18s ease-out; }
+  .menu .side-veil { display: block; position: fixed; inset: 0; z-index: 19; background: var(--veil); }
+  .menu body { overflow: hidden; }
+  #menu-open, #menu-close { display: inline-flex; }
+  .top { grid-template-columns: auto minmax(0, 1fr) auto; padding-inline: var(--unit) var(--edge); }
+  .top .combo { grid-column: 2; }
+  .top h1 { grid-column: 3; max-width: 44vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-weight: 400; }
+  .blocks, .slot { gap: var(--lg); }
+}
+@media (max-width: 540px) {
+  .page-bar { gap: var(--md) var(--lg); }
+  .page-bar .search { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .menu .side { transition: none; } }

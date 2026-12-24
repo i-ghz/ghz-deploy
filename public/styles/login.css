@@ -1,0 +1,10 @@
+.login { min-height: 100svh; display: grid; place-items: center; padding: var(--pad); }
+.login .card { width: min(380px, 100%); padding: var(--xl); display: grid; gap: var(--md); }
+.login .brand { margin-bottom: var(--md); }
+.login form { display: grid; gap: var(--md); }
+.login .pill { justify-content: center; gap: var(--sm); width: 100%; }
+.login summary { color: var(--muted); cursor: pointer; text-align: center; list-style: none; }
+.login summary::-webkit-details-marker { display: none; }
+.login summary:hover { color: inherit; }
+.login details[open] summary { margin-bottom: var(--md); }
+.login label .small { font-weight: 400; }

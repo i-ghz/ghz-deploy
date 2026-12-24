@@ -1,0 +1,90 @@
+# The whole check, on each pull request to main and on what is merged there. On a tag, also: is this release what the code says?
+# This runs code that strangers wrote. So it has no secret, it can only read this repository, and every action is fixed to a
+# commit. tests/repository.test.mjs fails when one of these is no longer true.
+name: Check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch: # by hand, on any branch
+
+permissions:
+  contents: read
+
+concurrency: # a new push stops the run of the one before
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash # with pipefail
+
+jobs:
+  check:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-24.04 # what the engine runs on, with its Python 3.12, gpg and git
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        node: ['22.13.0', '24'] # the oldest one that package.json allows, and the one of the Dockerfile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: What the tests need is here
+        run: | # an engine test that misses its tool is skipped, and the check still says "Good."
+          python3 -c 'import sys; print(sys.version); assert sys.version_info[:2] == (3, 12)'
+          for tool in git gpg nginx npm ruby shellcheck ssh-keygen; do command -v "$tool"; done
+      - name: Playwright, outside of the project
+        run: |
+          npm install --prefix "$RUNNER_TEMP/playwright" --no-audit --no-fund playwright@1.65.1
+          "$RUNNER_TEMP/playwright/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+          echo "PLAYWRIGHT=$RUNNER_TEMP/playwright/node_modules/playwright/index.mjs" >> "$GITHUB_ENV"
+      - run: npm run check
+        env:
+          CHECK_ALL: '1'
+
+  server:
+    name: Image and systemd units
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The dashboard starts in Docker with the commands of the README, and answers
+        run: |
+          (umask 077; printf 'ADMIN_PASSWORD=%s\nSESSION_SECRET=%s\nTRUST_PROXY=%s\n' "$(openssl rand -base64 24)" "$(openssl rand -hex 32)" proxy > .env)
+          docker compose -f docker-compose.example.yml up -d --build --wait || { docker compose -f docker-compose.example.yml logs; exit 1; }
+          for path in / /t.js /api/me; do curl -fsS -o /dev/null -w "%{http_code} $path\n" "http://127.0.0.1:8787$path"; done
+      - name: Docker Compose reads the files of the proxy and of the tunnel
+        run: |
+          touch engine/tunnel/tunnel.env
+          for file in engine/proxy/*/compose.yml engine/tunnel/compose.yml; do echo "$file"; docker compose -f "$file" config -q; done
+      - name: systemd accepts the units
+        run: | # the programs they start must exist, or systemd refuses them
+          sudo install -D engine/bin/sites /usr/local/bin/sites
+          sudo install -D engine/bin/sites-firewall /usr/local/lib/sites/bin/sites-firewall
+          systemd-analyze verify --man=no --recursive-errors=no engine/system/*.{service,timer,path,slice}
+
+  release:
+    name: The tag, the version and the changelog agree
+    if: github.ref_type == 'tag'
+    needs: [check, server]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # to know whether the tag is on main
+      - run: node scripts/release.mjs "$TAG"
+        env:
+          TAG: ${{ github.ref_name }}

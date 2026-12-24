@@ -1,0 +1,18 @@
+# Written by `sites connect` from /etc/sites/config.json: change the config, not this file.
+# The servers are the containers in service, and nothing else says which they are: a switch writes this file with those of the other group.
+http:
+  routers:
+    {{name}}:
+      rule: "Host(`{{domain}}`)"
+      middlewares: [{{middlewares}}]
+      service: {{name}}
+    # Answers 418 once the proxy has read this file. It keeps its old routes when any file of the folder is wrong: the engine
+    # asks here before it stops the containers of the other group.
+    {{name}}_group:
+      rule: "Host(`{{domain}}`) && Path(`{{mark}}`)"
+      service: noop@internal
+  services:
+    {{name}}:
+      loadBalancer:
+        servers: [{{servers}}]
+        {{health}}

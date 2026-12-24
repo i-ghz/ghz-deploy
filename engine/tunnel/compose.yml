@@ -1,0 +1,20 @@
+# Cloudflare tunnel: an outgoing connection, so no port is open on this server.
+# TUNNEL_TOKEN goes in tunnel.env (Cloudflare > Zero Trust > Networks > Tunnels). Each domain is added there too, as a
+# public hostname of the tunnel that goes to http://traefik:8080
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254
+    container_name: cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    env_file: tunnel.env
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 256m
+    networks:
+      edge: { ipv4_address: 10.200.0.2 }
+networks:
+  edge:
+    external: true
+    name: edge

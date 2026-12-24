@@ -1,0 +1,13 @@
+[Unit]
+Description=Deploy the pull requests merged on GitHub
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/sites poll
+Nice=5
+# A build may be long. When stopped, only the command itself is told, and it has time to put the old version back.
+TimeoutStartSec=3600
+TimeoutStopSec=300
+KillMode=mixed

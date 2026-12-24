@@ -1,0 +1,24 @@
+# The dashboard in Docker: docker compose -f docker-compose.example.yml up -d --build
+# It reads its settings in .env, next to this file (docs/dashboard.md, "Settings").
+services:
+  dashboard:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:8787:8787" # only this machine: put a reverse proxy with HTTPS in front
+    volumes:
+      - data:/data
+      # The deployments, written by engine/. Also set DEPLOYS_DIR=/deploys in .env. Mount the folder, not the file in it.
+      # - /var/lib/sites/deploys:/deploys:ro
+      # To import, redeploy and roll back from the dashboard. Also set REQUESTS_DIR=/requests in .env.
+      # - /var/lib/sites-requests:/requests
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 512m
+    pids_limit: 128
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } } # Docker keeps the logs forever otherwise
+volumes:
+  data:

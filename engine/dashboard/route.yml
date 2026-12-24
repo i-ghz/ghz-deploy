@@ -1,0 +1,11 @@
+# Written by engine/install-dashboard, each time it runs.
+http:
+  routers:
+    _dashboard:
+      rule: "Host(`{{domain}}`)"
+      middlewares: [{{middlewares}}]
+      service: _dashboard
+  services:
+    _dashboard:
+      loadBalancer:
+        servers: [{ url: "http://ghz-dashboard:8787" }]

@@ -1,0 +1,20 @@
+{
+  "name": "ghz-deploy",
+  "version": "0.1.0",
+  "description": "Git deployments and web analytics on your own server, made to be changed with a coding agent. One Node process, one SQLite file, no dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "NODE_ENV=development node --watch server.mjs",
+    "check": "node scripts/check.mjs",
+    "check:public": "node scripts/check-public.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node --test tests/*.browser.mjs",
+    "demo": "node scripts/demo.mjs data/demo.db data/demo-deploys data/demo-requests && DATABASE=data/demo.db DEPLOYS_DIR=data/demo-deploys REQUESTS_DIR=data/demo-requests ADMIN_PASSWORD=demo SESSION_SECRET=only-for-the-demo-on-this-machine node --import ./scripts/demo-engine.mjs server.mjs",
+    "test:engine": "python3 engine/tests/run.py"
+  }
+}

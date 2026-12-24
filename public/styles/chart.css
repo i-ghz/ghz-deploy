@@ -1,0 +1,20 @@
+.chart-box { position: relative; height: var(--chart-height); min-width: 0; }
+.chart { width: 100%; height: 100%; display: block; }
+.chart text { fill: var(--muted); font: var(--tiny) var(--font); }
+.gridline { stroke: var(--line); }
+.line { fill: none; stroke: var(--chart-line); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.line.dashed { stroke-dasharray: 5 6; }
+.area { fill: var(--chart-line); opacity: .1; }
+.point { fill: var(--chart-line); }
+.cursor line { stroke: var(--muted); stroke-dasharray: 3 3; }
+.cursor circle { fill: var(--chart-line); stroke: var(--panel); stroke-width: 2; }
+.tip {
+  position: absolute; top: 0; pointer-events: none; z-index: 1;
+  background: var(--panel); color: var(--text); padding: var(--md) var(--lg); border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctrl); box-shadow: var(--pop-shadow); font-size: var(--small); max-width: 100%;
+}
+.tip-figures { display: grid; grid-template-columns: auto auto; gap: var(--xs) var(--gap); margin-top: var(--sm); color: var(--muted); }
+.tip-figures b { color: var(--text); font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .chart-box { height: calc(var(--chart-height) * .72); }
+}

@@ -1,0 +1,62 @@
+/* The dropdown picker (ui/bricks/picker.js): its button in three looks, and the popover or phone sheet. */
+.combo { position: relative; min-width: 0; }
+.combo-button {
+  display: inline-flex; align-items: center; gap: var(--md); width: 100%; min-width: 0;
+  min-height: var(--control); padding: var(--sm) var(--lg);
+  font: inherit; color: var(--text); text-align: left; cursor: pointer;
+  background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--r-ctrl);
+}
+.combo-button:hover { background: var(--soft); }
+.combo-button:focus-visible, .combo.open .combo-button { outline: 2px solid var(--ring); outline-offset: var(--xs); }
+.combo-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.combo-button > .icon:last-child { flex: none; width: 1em; color: var(--muted); transition: transform .15s ease; }
+.combo.open .combo-button > .icon:last-child { transform: rotate(180deg); }
+
+/* in a toolbar: a small bordered button */
+.combo-pill { flex: none; }
+.combo-pill .combo-button { width: auto; border-color: var(--line); font-weight: 500; }
+/* in the top bar: the open project */
+.combo-switch .combo-button { width: auto; max-width: 100%; border-color: var(--clear); background: var(--clear); font-weight: 600; }
+.combo-switch .combo-button:hover { background: var(--soft); }
+.combo-switch.open .combo-button > .icon:last-child { transform: none; }
+
+.combo-pop {
+  position: fixed; z-index: 40; display: flex; flex-direction: column; min-width: 220px; overflow: hidden;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-card);
+  box-shadow: var(--pop-shadow);
+  animation: combo-in .12s ease-out;
+}
+@keyframes combo-in { from { opacity: 0; transform: translateY(-4px); } }
+.combo-search { display: flex; align-items: center; gap: var(--md); padding: var(--md) var(--lg); border-bottom: 1px solid var(--line); color: var(--muted); }
+.combo-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: var(--clear); font: inherit; color: var(--text); padding: var(--xs) 0; }
+.combo-search input::-webkit-search-cancel-button { display: none; }
+.combo-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: var(--xs); outline: 0; }
+.combo-group { padding: var(--md) var(--md) var(--xs); font-size: var(--tiny); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--dim); }
+.combo-option, .combo-action {
+  display: flex; align-items: center; gap: var(--md); width: 100%;
+  padding: var(--md) var(--md); border: 0; border-radius: var(--r-ctrl);
+  background: var(--clear); color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+.combo-option.active, .combo-option:hover, .combo-action:hover { background: var(--soft); }
+.combo-option[aria-selected='true'] { font-weight: 600; }
+.combo-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.combo-hint { flex: none; font-size: var(--small); color: var(--muted); font-variant-numeric: tabular-nums; }
+.combo-option .icon { flex: none; width: 1em; }
+.combo-empty { padding: var(--lg); text-align: center; color: var(--muted); }
+.combo-actions { padding: var(--xs); border-top: 1px solid var(--line); }
+.combo-action { color: var(--text-soft); }
+.combo-action .icon { width: 1em; }
+.combo-footer { display: grid; gap: var(--md); padding: var(--lg); border-top: 1px solid var(--line); }
+.combo-footer .dates { display: grid; grid-template-columns: 1fr 1fr; gap: var(--md); }
+.combo-footer label { display: grid; gap: var(--xs); font-size: var(--small); color: var(--muted); }
+
+/* phone: a sheet from the bottom */
+.combo-veil { position: fixed; inset: 0; z-index: 39; background: var(--veil); animation: combo-fade .15s ease-out; }
+@keyframes combo-fade { from { opacity: 0; } }
+.combo-pop.sheet {
+  inset: auto 0 0; max-height: 75vh; min-width: 0; border-radius: var(--r-card) var(--r-card) 0 0;
+  padding-bottom: env(safe-area-inset-bottom); animation: combo-up .18s ease-out;
+}
+@keyframes combo-up { from { transform: translateY(30%); opacity: .6; } }
+.combo-pop.sheet .combo-option { min-height: var(--tap); }
+.combo-pop.sheet .combo-search input { font-size: 16px; }

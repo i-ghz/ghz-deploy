@@ -1,0 +1,11 @@
+# Written by `sites connect` from /etc/sites/config.json: change the config, not this file.
+http:
+  routers:
+    {{name}}:
+      rule: "Host(`{{domain}}`)"
+      middlewares: [{{middlewares}}]
+      service: {{name}}
+  services:
+    {{name}}:
+      loadBalancer:
+        servers: [{ url: "http://{{container}}:{{port}}" }]

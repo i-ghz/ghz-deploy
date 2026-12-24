@@ -1,0 +1,19 @@
+[Unit]
+Description=Encrypted backup of the sites and their data (does nothing until backups.auto is true)
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/sites backup --timer
+# Last served for the CPU and the disk: the sites come first, however long it takes.
+Nice=19
+CPUWeight=5
+IOWeight=5
+IOSchedulingClass=idle
+MemoryHigh=512M
+MemoryMax=1G
+OOMPolicy=stop
+# When stopped, only the command itself is told, and it has time to remove what is in clear.
+TimeoutStartSec=8h
+TimeoutStopSec=120
+KillMode=mixed

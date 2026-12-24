@@ -1,0 +1,32 @@
+# What the sites share. A site uses these names in "middlewares" of its config.
+http:
+  middlewares:
+    headers:
+      headers:
+        contentTypeNosniff: true
+        referrerPolicy: strict-origin-when-cross-origin
+        customRequestHeaders:
+          # Visitors always come over https. Said to the app here, so the page checks of this server see the same site.
+          X-Forwarded-Proto: https
+          # Written by the visitor. Traefik replaces the X-Forwarded ones, not this one. Empty means removed.
+          Forwarded: ""
+        customResponseHeaders:
+          # Browsers never come back in http.
+          Strict-Transport-Security: "max-age=63072000"
+          X-Powered-By: ""
+          Server: ""
+    # While a new version replaces the old one, a request waits for it instead of getting a 502. Only when the
+    # container does not answer at all: an error page of the site is passed on as is.
+    wait:
+      retry:
+        attempts: 12
+        initialInterval: 500ms
+    compress:
+      compress:
+        minResponseBodyBytes: 1024
+    # One visitor: 20 requests per second, bursts of 200 (a page and its files), then 429. The visitor is the address
+    # the connection comes from.
+    ratelimit:
+      rateLimit:
+        average: 20
+        burst: 200

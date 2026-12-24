@@ -1,0 +1,24 @@
+name: Something is missing
+description: A change that you would like, before anyone writes it.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you are trying to do
+      description: The situation, and what you do today instead.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What you would change
+      description: What the person who runs the project would see or type. If it opens something on the server or keeps something about visitors, say what.
+    validations:
+      required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Who writes it
+      options:
+        - label: I can write it, once we agree

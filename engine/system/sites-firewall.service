@@ -1,0 +1,13 @@
+[Unit]
+Description=Keep the containers closed to the Internet, except the proxy
+After=docker.service
+Requires=docker.service
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/sites/bin/sites-firewall
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

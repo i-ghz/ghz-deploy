@@ -1,0 +1,11 @@
+[Unit]
+Description=What the builds of previews may take, inside the share of all builds
+
+# Half of what builds have at most, so a build of production always finds room, and is served first.
+# To change a limit: systemctl edit sitesbuild-previews.slice
+[Slice]
+MemoryMax=37%
+MemorySwapMax=512M
+TasksMax=2048
+CPUWeight=20
+IOWeight=20

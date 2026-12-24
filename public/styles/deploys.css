@@ -1,0 +1,117 @@
+/* Deployments (ui/blocks/deploys.js), the build log (ui/bricks/log.js) and the list of projects (ui/blocks/projects.js). */
+.deploy-now { display: grid; gap: var(--lg); }
+.deploy-now p { margin: 0; }
+.deploy-now h3 { font-size: var(--heading); }
+.kpis.deploy-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.deploy-facts .value { font-size: var(--font-size); letter-spacing: normal; }
+.deploy-facts + .scroll { margin-top: var(--gap); }
+.deploy-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--md) var(--lg); }
+.deploy-note > div { flex: 1 1 24em; min-width: 0; display: grid; gap: var(--unit); overflow-wrap: anywhere; }
+
+.deploy-building { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--md) var(--unit); overflow-wrap: anywhere; }
+.deploy-building > div { flex: 1 1 14em; min-width: 0; }
+.deploy-building .dot { flex: none; background: var(--amber); animation: deploy-pulse 1.6s ease-in-out infinite; }
+@keyframes deploy-pulse { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .deploy-building .dot { animation: none; } }
+
+.deploy-names { display: flex; flex-wrap: wrap; gap: var(--sm); margin: var(--md) 0 0; }
+.deploy-names .tag { font-family: var(--mono); white-space: normal; overflow-wrap: anywhere; }
+
+.tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sm); }
+[data-block='deploy-log'] .card > header > div:first-child { flex: 1 1 20em; min-width: 0; }
+.log-box { position: relative; max-height: max(320px, calc(100svh - 300px)); margin-top: var(--lg); overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r-ctrl); }
+.log-box .log { padding-block: var(--md); }
+.log { margin: 0; font: var(--small)/1.6 var(--mono); color: var(--text-soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+.log span { display: block; padding-inline: var(--md); }
+.log .bad { background: var(--bad-soft); color: var(--bad); box-shadow: inset 2px 0 var(--bad); }
+
+/* What an app writes (ui/blocks/app-log.js): the time, the copy when there are several, the line. */
+.app-log-news { display: grid; gap: var(--unit); }
+.app-log-news p { margin: var(--unit) 0 0; }
+.deploy-building .dot.live { background: var(--green); }
+#app-log { overflow-anchor: none; } /* the block keeps the line that someone reads at its place */
+[data-block='app-log'] .card > header { align-items: flex-start; }
+[data-block='app-log'] .card > header > div:first-child { flex: 1 1 20em; min-width: 0; }
+[data-block='app-log'] .combo { max-width: 460px; }
+[data-block='app-log'] input.search { flex: 0 1 260px; }
+.app-log .line { display: flex; gap: var(--md); padding-inline: var(--md); }
+.app-log .line[hidden], .log-box[hidden] { display: none; }
+.app-log .line:hover { background: var(--soft); }
+.app-log .line.bad:hover { background: var(--bad-soft); }
+.app-log :is(time, b) { flex: none; color: var(--muted); font-weight: 400; white-space: nowrap; }
+.app-log b { color: var(--blue); }
+.app-log .line > div { flex: 1 1 0; min-width: 0; }
+.app-log .gap { justify-content: center; padding-block: var(--sm); color: var(--muted); font-family: var(--font); }
+@media (max-width: 900px) {
+  [data-block='app-log'] input.search { flex-basis: 100%; max-width: none; }
+  .app-log .line { display: block; padding-block: var(--xs); }
+  .app-log .line > :is(time, b) { margin-right: var(--md); }
+  .app-log .line > div { display: inline; }
+}
+
+/* The versions: what changed, how it ended, for whom, from which branch, when and by whom. */
+[data-block^='deploy-'] td.title { width: 40%; color: var(--text); }
+[data-block^='deploy-'] td.title > div:first-child { font-weight: 500; }
+[data-block^='deploy-'] :is(td.state, td.environment, td.when) { white-space: nowrap; }
+[data-block^='deploy-'] td .tag { margin-block: var(--xs); }
+.outcome { display: inline-flex; align-items: center; color: var(--text); }
+.outcome .dot { flex: none; }
+.dot.red { background: var(--bad); }
+.dot.amber { background: var(--amber); }
+.dot.none { background: var(--dim); }
+td.branch > span { display: flex; align-items: center; gap: var(--sm); min-width: 0; max-width: 16em; font: var(--small)/1.4 var(--mono); }
+td.branch .icon { flex: none; width: 1.2em; color: var(--muted); }
+td.branch > span > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-block^='deploy-'] td.act { padding-block: var(--sm); }
+.version-filters { display: flex; flex-wrap: wrap; gap: var(--md); margin-bottom: var(--md); }
+.version-filters .field { flex: 1 1 16em; }
+.version-filters .combo-value { max-width: 14em; }
+@media (max-width: 900px) {
+  .kpis.deploy-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .version-filters .field { flex-basis: 100%; }
+  /* Title, then status, environment and date on one line, then the branch and the button. */
+  [data-block^='deploy-'] tbody tr { grid-template-columns: 1fr 1.3fr 1fr; align-items: center; }
+  [data-block^='deploy-'] td.title { width: auto; grid-column: 1 / -1; }
+  [data-block^='deploy-'] .records td:not(:first-child)::before { display: none; }
+  [data-block^='deploy-'] td.when { grid-area: 2 / 3; }
+  [data-block^='deploy-'] td.branch { grid-area: 3 / 1 / auto / 3; }
+  [data-block^='deploy-'] td.act { grid-area: 3 / 3; padding: 0; }
+  [data-block^='deploy-'] td.act:empty { display: none; }
+  td.branch > span { max-width: 100%; }
+}
+
+/* The previews (ui/blocks/previews.js): one per line, with its news under it. */
+.previews { display: grid; gap: var(--lg); margin: 0; padding: 0; list-style: none; }
+.previews li { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--md); padding-bottom: var(--lg); border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.previews li:last-child { padding-bottom: 0; border: 0; }
+.preview-head { display: flex; align-items: center; justify-content: space-between; gap: var(--lg); }
+.preview-head > div { min-width: 0; display: grid; gap: var(--unit); }
+.preview-head .pill { flex: none; }
+.preview-name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--unit) var(--md); }
+.preview-name h3 { font-size: var(--font-size); }
+.preview-facts { display: flex; flex-wrap: wrap; gap: var(--unit) var(--lg); }
+.preview-facts .branch { font-family: var(--mono); }
+.preview-facts .branch .icon { margin-right: var(--unit); vertical-align: -.2em; }
+.preview-more { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--md); padding-top: var(--lg); border-top: 1px solid var(--line); }
+
+/* One card per project. The link of the title covers the card; the other links stay above it. */
+.projects { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--gap); }
+.project { position: relative; display: flex; flex-direction: column; gap: var(--gap); }
+.project[hidden] { display: none; }
+.project:hover { border-color: var(--line-strong); }
+.project > header { align-items: start; margin: 0; }
+.project > header > div:not(.tags) { flex: 1 1 10em; min-width: 0; }
+.project h2 { font-size: var(--font-size); font-weight: 600; letter-spacing: normal; }
+.project p { margin: 0; }
+.project a { text-decoration: none; }
+.project a:not(.cover) { position: relative; z-index: 1; }
+.project a:not(.cover):hover { text-decoration: underline; }
+.cover::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-card); }
+.cover:focus-visible { outline: 0; }
+.cover:focus-visible::after { outline: 2px solid var(--ring); outline-offset: var(--xs); }
+.last-deployment { display: grid; gap: var(--unit); overflow-wrap: anywhere; }
+.last-deployment .title { font-weight: 500; }
+.project footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--unit) var(--lg); margin-top: auto; padding-top: var(--lg); border-top: 1px solid var(--line); font-size: var(--body); }
+
+.server-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--unit) var(--xl); padding-block: var(--lg); font-size: var(--body); text-decoration: none; }
+.server-line:hover { border-color: var(--line-strong); }

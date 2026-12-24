@@ -1,0 +1,110 @@
+.card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-card);
+  box-shadow: var(--shadow); padding: var(--xl); min-width: 0;
+}
+.card > header { flex-wrap: wrap; display: flex; align-items: center; justify-content: space-between; gap: var(--md); margin-bottom: var(--gap); }
+form.card > header { margin-bottom: 0; }
+.card > header p { margin: var(--unit) 0 0; color: var(--muted); font-size: var(--body); }
+.card > p:last-child { margin-bottom: 0; }
+.empty { padding: var(--xl) var(--md); text-align: center; color: var(--muted); }
+.note { padding: var(--lg); border-radius: var(--r-ctrl); background: var(--amber-soft); color: var(--amber); font-size: var(--body); }
+.note.red { background: var(--bad-soft); color: var(--bad); }
+.note.green { background: var(--green-soft); color: var(--green); }
+.note.plain { background: var(--soft); color: var(--text-soft); }
+
+/* Key figures (ui/bricks/kpi.js). */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr)); gap: var(--gap); }
+.kpi { min-width: 0; overflow-wrap: anywhere; }
+.kpi .label { color: var(--muted); font-size: var(--body); }
+.reading { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--xs) var(--md); margin-top: var(--unit); }
+.value { font-size: var(--metric); font-weight: 500; letter-spacing: var(--tight); line-height: 1.2; }
+.delta { padding: 1px var(--sm); border-radius: var(--r-bar); font-size: var(--small); color: var(--muted); background: var(--soft); white-space: nowrap; }
+.delta.up { color: var(--green); background: var(--green-soft); }
+.delta.down { color: var(--bad); background: var(--bad-soft); }
+.meter { flex: 1 0 100%; height: var(--sm); margin-top: var(--md); border-radius: var(--r-bar); background: var(--soft); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.meter.amber i { background: var(--amber); }
+.meter.red i { background: var(--bad); }
+
+/* Tabs inside a card: the figures of the large panel, the lists of a ranking. */
+.heads { display: flex; min-width: 0; }
+.heads button { border: 0; background: var(--clear); color: var(--muted); }
+.heads button:hover, .heads [aria-selected='true'] { color: var(--text); }
+.heads [aria-selected='true'] { box-shadow: inset 0 -2px var(--text); }
+.heads button:focus-visible { outline-offset: calc(-1 * var(--xs)); }
+
+/* The large panel (ui/blocks/traffic-chart.js). */
+.card.figures { padding: 0; overflow: hidden; }
+.figures .heads { background: var(--soft); border-bottom: 1px solid var(--line); }
+.figures .heads button { display: flex; flex-direction: column; align-items: start; flex: 1 1 0; min-width: 0; padding: var(--gap) var(--pad); text-align: left; background: var(--panel); border-right: 1px solid var(--line); }
+.figures .heads button:last-child { border-right: 0; }
+.figures .value { font-size: var(--figure); color: var(--text); }
+.figures .chart-box { margin: var(--pad) var(--md) var(--md); }
+.figures .chart-box .empty { padding-top: calc(var(--chart-height) / 3); }
+.remarks { margin: 0; padding: 0 var(--pad) var(--gap); font-size: var(--small); color: var(--muted); }
+
+/* A ranked list (ui/bricks/ranking.js). */
+.card.ranking { display: flex; flex-direction: column; padding: 0; }
+.card.ranking > header { flex-wrap: nowrap; min-height: calc(var(--tap) + var(--unit)); margin: 0; padding-inline: var(--pad); border-bottom: 1px solid var(--line); }
+.ranking .heads { align-self: stretch; gap: var(--gap); }
+.ranking .heads button { padding: 0; font-weight: 500; }
+.ranking h2 { font-size: var(--font-size); letter-spacing: normal; }
+.ranking .unit { font-size: var(--tiny); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.ranked { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--unit); margin: 0; padding: var(--md) var(--lg); }
+.ranked li { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--lg); min-height: var(--row); padding: var(--unit) var(--md); }
+.ranked li::before { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: var(--r-ctrl); background: var(--share); }
+.ranked li > * { position: relative; }
+.ranked .what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ranked small { font-size: var(--small); color: var(--muted); }
+.ranked b { font-weight: 600; }
+.flag { display: inline-block; min-width: 1.6em; }
+/* The same with several numbers in columns. */
+.ranked-head, .ranked.cols li { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: 6em; gap: var(--md); }
+.ranked.cols li { isolation: isolate; }
+.ranked.cols li::before { z-index: -1; }
+.ranked-head { padding: var(--lg) calc(var(--lg) + var(--md)) 0; color: var(--muted); }
+.ranked-head span { font-size: var(--small); text-align: right; }
+.ranked-head + .ranked { padding-top: var(--unit); }
+.cols .num { text-align: right; white-space: nowrap; font-weight: 600; }
+.cols .num + .num, .cols .more .num { font-weight: 400; color: var(--text-soft); }
+.cols .more { display: contents; }
+.cols .more .num { position: relative; }
+.cols .none { color: var(--dim); }
+.ranking .all { align-self: center; margin: auto 0 var(--lg); }
+.drawer .ranked { padding-inline: 0; }
+.drawer .ranked-head { padding-inline: var(--md); }
+.drawer .ranked .what { white-space: normal; overflow-wrap: anywhere; }
+.drawer input.search { max-width: none; margin-top: var(--gap); }
+
+@media (max-width: 800px) {
+  .card { padding: var(--gap); }
+  .card > header { margin-bottom: var(--lg); }
+}
+@media (max-width: 540px) {
+  .card { padding: var(--gap) var(--lg); }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap) var(--lg); }
+  .figures .heads button { padding: var(--lg); }
+  .figures .value { font-size: var(--metric); }
+  .figures .label { font-size: var(--small); }
+  .card.ranking > header { padding-inline: var(--gap); }
+  .ranked { padding-inline: var(--md); }
+  .ranked-head { padding-inline: calc(2 * var(--md)); }
+  .ranked-head .more { display: none; }
+  .ranking .heads { gap: var(--lg); }
+  /* Five figures on a phone: three, then two. */
+  .figures .heads:has(> :nth-child(4)) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; background: var(--line); }
+  .figures .heads:has(> :nth-child(4)) button { grid-column: span 2; border: 0; }
+  .figures .heads:has(> :nth-child(4)) button:nth-child(n + 4), .figures .heads:has(> :nth-child(4):last-child) button { grid-column: span 3; }
+  /* The other numbers go under the name, each with its word; the ones that say nothing go. */
+  .cols .more { display: flex; gap: var(--lg); grid-column: 1 / -1; grid-row: 2; font-size: var(--small); }
+  .cols .more:not(:has(.num:not(.none))), .cols .more .none { display: none; }
+  .cols .more .num::before { content: attr(data-label) ' '; color: var(--muted); font-family: var(--font); }
+  .ranked-head, .ranked.cols li { grid-auto-columns: 4.5em; row-gap: 0; }
+  [data-block='goals'] .what { white-space: normal; }
+  [data-block='goals'] small { display: block; }
+}
+
+@media (min-width: 901px) {
+  [data-block='appearance'] .card { display: grid; grid-template-columns: 1fr minmax(14em, 24%); align-items: center; gap: var(--gap); }
+  [data-block='appearance'] header { margin: 0; }
+}

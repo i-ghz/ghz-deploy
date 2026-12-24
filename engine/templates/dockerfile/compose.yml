@@ -1,0 +1,40 @@
+# An app that brings its own Dockerfile, at the root of its repo (or of `subdir`).
+# Only the `sites` command starts and updates it: SITE_IMAGE is the release it puts in service.
+services:
+  {{service}}:
+    image: ${SITE_IMAGE:?use the sites command, not docker compose}
+    build:
+      context: ${SITE_SOURCE:-.}
+      secrets: [buildenv]
+    container_name: {{container}}
+    restart: unless-stopped
+    env_file: runtime.env
+    # Never root, whatever the Dockerfile says. Files the app writes must belong to this user.
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    # Data that must survive a deployment. With a folder it can write in, a site is not tried aside first: two versions
+    # must not write in the same data. Create the folder and give it to the user above.
+    # volumes:
+    #   - {{folder}}/data:/data
+    # Without a health check here or in the Dockerfile, "started" only means that the process runs.
+    # healthcheck:
+    #   test: [CMD, wget, -qO-, "http://127.0.0.1:8080/"]
+    #   start_period: 30s
+    #   start_interval: 1s
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 256
+    # Without it, Docker may keep all that the app prints, up to a full disk.
+    logging: { driver: local, options: { max-size: 20m, max-file: "5" } }
+    networks: [edge]
+secrets:
+  buildenv:
+    file: {{folder}}/build.env
+networks:
+  edge:
+    external: true
+    name: {{network}}

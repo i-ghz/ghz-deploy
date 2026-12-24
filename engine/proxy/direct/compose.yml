@@ -1,0 +1,35 @@
+# Traefik open to the Internet on ports 80 and 443, with certificates from Let's Encrypt. It sends each request to the
+# container of its domain. Port 8080 is for this server only: page checks.
+services:
+  traefik:
+    image: traefik:v3.7.18@sha256:9c437ac4f09ce6f4980a8544902d3475fdf70a1a7c578729581d2535dfa7d635
+    container_name: traefik
+    restart: unless-stopped
+    ports:
+      - 80:80
+      - 443:443
+      - 127.0.0.1:8080:8080
+    volumes:
+      - ./traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./routes:/routes:ro
+      - ./certificates:/certificates
+    # Not root. Writes only the certificates. Docker lets any user listen on port 80 inside a container.
+    user: "65532:65532"
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 512m
+    cpus: 2
+    pids_limit: 256
+    healthcheck:
+      test: [CMD, traefik, healthcheck, --ping]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+      start_period: 30s
+    networks:
+      # The network of each site is joined by `sites connect`, not listed here.
+      edge: {}
+networks:
+  edge:
+    name: edge

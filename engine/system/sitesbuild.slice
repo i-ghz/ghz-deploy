@@ -1,0 +1,11 @@
+[Unit]
+Description=What the builds of the sites may take, all together
+
+# The code of a site runs during its build. The sites in service come first: a build only gets what they leave.
+# To change a limit: systemctl edit sitesbuild.slice
+[Slice]
+MemoryMax=75%
+MemorySwapMax=1G
+TasksMax=4096
+CPUWeight=20
+IOWeight=20

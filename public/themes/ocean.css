@@ -1,0 +1,100 @@
+/* Theme "ocean": cool blue-grey, soft rounded cards and a teal line in the charts. */
+:root {
+  --bg: #eef2f7;
+  --grid: rgb(30 60 110 / 5%);
+  --grid-size: 32px;
+  --panel: #fff;
+  --soft: #f3f6fa;
+  --line: rgb(30 60 110 / 9%);
+  --line-strong: rgb(30 60 110 / 17%);
+  --shadow: 0 1px 2px rgb(20 40 80 / 5%), 0 10px 30px rgb(20 40 80 / 6%);
+
+  --text: #0f1b2d;
+  --text-soft: #34465f;
+  --muted: #53647b;
+  --dim: #596b80;
+  --font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Inter, Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-size: 14px;
+
+  --accent: #2563eb;
+  --ring: var(--accent);
+
+  --green: #08714d;
+  --green-soft: #e3f6ee;
+  --amber: #b45309;
+  --amber-soft: #fdf4e6;
+  --blue: #2563eb;
+  --blue-soft: #e8efff;
+  --bad: #ba1940;
+  --bad-soft: #fdecec;
+
+  --share: rgb(37 99 235 / 8%);
+  --chart-line: #0d9488;
+
+  --r-card: 14px;
+  --r-ctrl: 10px;
+  --r-pill: 10px;
+  --r-bar: 6px;
+  --gap: 16px;
+
+  --num-font: var(--font);
+  --tiny: 11px;
+  --small: 12px;
+  --body: 13px;
+  --heading: 16px;
+  --title: 18px;
+  --metric: 21px;
+  --figure: 30px;
+  --tight: -.025em;
+  --veil: rgb(8 12 24 / 42%);
+  --clear: transparent;
+  --round: 50%;
+  --unit: 4px;
+  --xs: calc(var(--unit) / 2);
+  --sm: calc(var(--unit) * 1.5);
+  --md: calc(var(--unit) * 2);
+  --lg: calc(var(--unit) * 3);
+  --pad: calc(var(--unit) * 5);
+  --xl: calc(var(--unit) * 6);
+  --edge: clamp(var(--lg), 3vw, calc(var(--unit) * 10));
+  --control: 36px;
+  --row: 34px;
+  --measure: 1200px;
+  --side: 248px;
+  --tap: 44px;
+  --header: 56px;
+  --glass: color-mix(in srgb, var(--bg) 82%, var(--clear));
+  --blur: saturate(160%) blur(14px);
+  --chart-height: 240px;
+  --pop-shadow: 0 12px 40px rgb(0 0 0 / 14%), 0 2px 6px rgb(0 0 0 / 6%);
+  --lift: 0 1px 2px rgb(0 0 0 / 8%);
+  color-scheme: light;
+}
+html[data-theme='dark'] {
+  --bg: #0b1220;
+  --grid: rgb(255 255 255 / 3%);
+  --panel: #111a2b;
+  --soft: #172236;
+  --line: rgb(255 255 255 / 8%);
+  --line-strong: rgb(255 255 255 / 15%);
+  --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 10px 30px rgb(0 0 0 / 30%);
+  --text: #e8eef8;
+  --text-soft: #c3cfe0;
+  --muted: #8fa1ba;
+  --dim: #94a3b8;
+  --accent: #60a5fa;
+  --ring: var(--accent);
+  --green: #34d399;
+  --green-soft: rgb(52 211 153 / 12%);
+  --amber: #fbbf24;
+  --amber-soft: rgb(251 191 36 / 12%);
+  --blue: #60a5fa;
+  --blue-soft: rgb(96 165 250 / 14%);
+  --bad: #ff9393;
+  --bad-soft: rgb(248 113 113 / 12%);
+  --share: rgb(96 165 250 / 13%);
+  --chart-line: #2dd4bf;
+  --pop-shadow: 0 12px 40px rgb(0 0 0 / 60%), 0 0 0 1px var(--line);
+  color-scheme: dark;
+}

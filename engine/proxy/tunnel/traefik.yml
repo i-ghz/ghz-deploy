@@ -1,0 +1,22 @@
+entryPoints:
+  # The tunnel and the page checks. In the Cloudflare dashboard, a domain goes to http://traefik:8080
+  local:
+    address: ":8080"
+    asDefault: true
+    # Only the tunnel may say who the visitor is (X-Forwarded-For).
+    forwardedHeaders:
+      trustedIPs: ["10.200.0.2/32"]
+    transport:
+      respondingTimeouts:
+        readTimeout: 120s
+        writeTimeout: 120s
+        idleTimeout: 180s
+providers:
+  file:
+    directory: /routes
+    watch: true
+log: { level: INFO }
+accessLog:
+  bufferingSize: 100
+ping:
+  entryPoint: local

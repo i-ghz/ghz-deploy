@@ -1,0 +1,13 @@
+# What visitors never get. Add the files of the repo that are not the site.
+.git
+.github
+node_modules
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.log
+**/.npmrc
+Dockerfile*
+docker-compose*.yml
+package-lock.json

@@ -1,0 +1,9 @@
+[Unit]
+Description=Read what is asked on the dashboard as soon as it is asked
+
+# PathChanged, not DirectoryNotEmpty: something that stays in the folder must not start the service again and again.
+[Path]
+PathChanged=/var/lib/sites-requests
+
+[Install]
+WantedBy=paths.target

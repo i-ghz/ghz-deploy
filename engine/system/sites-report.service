@@ -1,0 +1,8 @@
+[Unit]
+Description=Write what the dashboard shows
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/sites report
+TimeoutStartSec=60

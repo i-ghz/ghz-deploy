@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""Puts the dashboard online on this server, next to the engine, or updates it.
+
+    sudo ./ghz-deploy/engine/install-dashboard deploy.example.com     the first time, after install.sh
+    sudo ./ghz-deploy/engine/install-dashboard                        after a `git pull`, or a change in customize.json
+
+It builds the image from this copy of the repository, starts it in a container of its own, and tells the proxy of the engine where it is.
+Everything is in /opt/dashboard: compose.yml and .env are written once, then they are yours. Before an update the database is copied, and
+when the new version does not start, the one before comes back with that copy."""
+import argparse
+import contextlib
+import http.client
+import json
+import os
+import pathlib
+import secrets
+import shutil
+import sys
+import time
+import types
+
+SOURCE = pathlib.Path(__file__).resolve().parent
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(SOURCE))
+
+from sites import config as settings, doctor, proxy  # noqa: E402
+from sites.docker import Docker  # noqa: E402
+from sites.errors import StepFailed, UserError  # noqa: E402
+from sites.shell import CommandFailed, printable, run  # noqa: E402
+from sites.store import write_json, write_text  # noqa: E402
+
+HOME = pathlib.Path('/opt/dashboard')
+NAME = 'ghz-dashboard'  # of the container, the image, the network and the compose project
+BEFORE = f'{NAME}:before'
+ROUTE = proxy.DASHBOARD
+USER = 1000  # of the image, and of the folder of requests
+TRUST = {'direct': 'proxy', 'tunnel': '2'}  # what is in front: Traefik, or the tunnel then Traefik
+# Files only: a folder with such a name, which the container can make, would stop the copy half way.
+COPY = 'rm -rf /data/before && mkdir /data/before && for f in /data/analytics.db*; do if [ -f "$f" ]; then cp "$f" /data/before/ || exit 1; fi; done'
+COPY_BACK = 'rm -rf /data/analytics.db* && for f in /data/before/analytics.db*; do if [ -f "$f" ]; then cp "$f" /data/ || exit 1; fi; done'
+
+
+def compose(*args, timeout=180):
+    return run(['docker', 'compose', '-p', NAME, '-f', str(HOME / 'compose.yml'), *args], timeout=timeout)
+
+
+def fill(name, **values):
+    text = (SOURCE / 'dashboard' / name).read_text(encoding='utf8')
+    for key, value in values.items():
+        text = text.replace('{{' + key + '}}', str(value))
+    return text
+
+
+def image(name):
+    """The id of an image, or None."""
+    try:
+        return run(['docker', 'image', 'inspect', '--format', '{{.Id}}', name]).strip()
+    except CommandFailed:
+        return None
+
+
+def leave(old):
+    """An image that has no name any more takes room for nothing."""
+    if old and old not in (image(NAME), image(BEFORE)):
+        with contextlib.suppress(CommandFailed):  # something else uses it
+            run(['docker', 'image', 'rm', old])
+
+
+def domain_of(config, given):
+    """The one asked for, or the one it has. Said before anything changes when something else answers there."""
+    route = config.routes_folder / ROUTE
+    now = next(iter(proxy.domains(route.read_text(encoding='utf8'))), None) if route.exists() else None
+    domain = given or now
+    if not domain:
+        raise UserError('say where the dashboard will be: install-dashboard deploy.example.com')
+    if not settings.DOMAIN.fullmatch(domain):
+        raise UserError(f'{domain!r} is not a domain (small letters, no https://)')
+    if config.previews_domain and (domain == config.previews_domain or domain.endswith(f'.{config.previews_domain}')):
+        raise UserError(f'{domain} is under the domain of the previews: their pages could write its cookies. Take a name of another domain')
+    for site in config.sites.values():
+        if domain in (site.domain, *site.aliases):
+            raise UserError(f'{domain} belongs to the site {site.name}')
+    for f in config.routes_folder.rglob('*'):  # Traefik reads the folders inside too
+        if f != route and f.suffix.lower() in ('.yml', '.yaml', '.toml') and f.is_file() and domain in proxy.domains(f.read_text(encoding='utf8', errors='replace')):
+            raise UserError(f'{f} already sends the visitors of {domain} somewhere else')
+    return domain
+
+
+def write_files(config, trust):
+    """What is there stays, except the rights of what holds secrets."""
+    HOME.mkdir(mode=0o755, parents=True, exist_ok=True)
+    data = HOME / 'data'
+    if not data.exists():
+        data.mkdir(mode=0o700)
+        os.chown(data, USER, USER)
+    if not (HOME / '.env').exists():
+        write_text(HOME / '.env', '# The settings of the dashboard: docs/dashboard.md, "Settings". After a change, run engine/install-dashboard again.\n'
+                   f'ADMIN_PASSWORD={secrets.token_urlsafe(24)}\nSESSION_SECRET={secrets.token_hex(32)}\nTRUST_PROXY={trust}\n')
+    os.chmod(HOME / '.env', 0o600)
+    if not (HOME / 'compose.yml').exists():
+        write_text(HOME / 'compose.yml', fill('compose.yml', deploys=config.deploys_folder, requests=config.requests_folder), 0o644)
+
+
+def put_back(copy):
+    """The previous version, with the database it had when `copy` is true."""
+    failed = image(NAME)
+    run(['docker', 'tag', BEFORE, NAME])
+    compose('down')
+    leave(failed)
+    if copy:
+        compose('run', '--rm', '--no-deps', '--entrypoint', 'sh', 'dashboard', '-c', COPY_BACK, timeout=1800)
+    compose('up', '-d', '--wait', '--wait-timeout', '90')
+
+
+def start():
+    """The new image, in place of the one that runs. When it does not start, the one before comes back, with the database it had."""
+    old = image(BEFORE)
+    runs = Docker().inspect(NAME)
+    if image(NAME) and (runs or any((HOME / 'data').glob('analytics.db'))):
+        size = sum(f.lstat().st_size for f in (HOME / 'data').glob('analytics.db*'))
+        if shutil.disk_usage(HOME).free < size + (1 << 30):
+            raise UserError(f'the database is copied before an update, and there is no room for a copy of {size >> 20} MB and 1 GB more. Nothing was changed')
+        run(['docker', 'tag', runs['Image'] if runs else NAME, BEFORE])  # after an update that was cut, NAME is a version that nobody tried
+        updating = True
+    else:
+        updating = False
+    print('Building the image.', flush=True)
+    run(['docker', 'build', '-q', '-t', NAME, str(SOURCE.parent)], timeout=900)
+    if updating:
+        print('Copying the database, then starting the new version. Visits are not counted for a few seconds.', flush=True)
+        try:
+            compose('stop')
+            compose('run', '--rm', '--no-deps', '--entrypoint', 'sh', 'dashboard', '-c', COPY, timeout=1800)
+        except CommandFailed as e:
+            put_back(copy=False)
+            raise StepFailed(f'the database could not be copied, so the previous version runs again: {e}') from None
+    try:
+        compose('up', '-d', '--wait', '--wait-timeout', '90')
+    except CommandFailed:
+        said = printable(Docker().logs(NAME, 40)).strip()
+        if not updating:
+            compose('down')
+            raise StepFailed(f'the dashboard did not start. What it wrote:\n{said}') from None
+        put_back(copy=True)
+        raise StepFailed(f'the new version did not start, and the one before is back with its database. What the new one wrote:\n{said}') from None
+    leave(old)
+
+
+def connect(config, domain):
+    """The network, then the route. The config remembers the network, for a proxy that is made again, and what to put in the backups."""
+    config = settings.load()  # as it is now: the build took minutes, and what a person saved meanwhile must stay
+    domain_of(config, domain)
+    data = {**config.data}
+    networks, also = config.proxy_networks, config.backups['also']
+    if NAME not in networks:
+        data['proxy'] = {**data.get('proxy', {}), 'networks': [*networks, NAME]}
+    if not any(str(p) in also for p in (HOME, HOME / 'data')):
+        data['backups'] = {**data.get('backups', {}), 'also': [*also, str(HOME)], 'without': [*config.backups['without'], str(HOME / 'data/before')]}
+    if data != config.data:
+        write_json(config.file, data)
+    if not Docker().connect(NAME, config.proxy_container):
+        raise StepFailed(f'the proxy ({config.proxy_container}) does not run: see engine/README.md, "The proxy"')
+    others = '\n'.join(proxy.others(config.routes_folder).values())
+    names = [name for name in settings.SITE['middlewares'] if proxy.defines(others, name.partition('@')[0])]
+    write_text(config.routes_folder / ROUTE, fill('route.yml', domain=domain, middlewares=', '.join(names)), 0o644)
+    return [name.partition('@')[0] for name in settings.SITE['middlewares'] if name not in names]
+
+
+def answers(config, domain, seconds=20):
+    """Through the proxy, as a visitor would come."""
+    end, why = time.monotonic() + seconds, ''
+    while time.monotonic() < end:
+        try:
+            link = http.client.HTTPConnection(config.proxy_address, timeout=5)
+            link.request('GET', '/api/me', headers={'Host': domain, 'X-Forwarded-Proto': 'https'})
+            answer = link.getresponse()
+            if answer.status == 200 and isinstance(json.loads(answer.read(10_000)), dict):
+                return
+            why = f'answered {answer.status}'
+        except (OSError, http.client.HTTPException, ValueError) as e:
+            why = str(e) or type(e).__name__
+        time.sleep(1)
+    raise StepFailed(f'the dashboard runs, but not through the proxy at {config.proxy_address}: {why}. See: docker logs {config.proxy_container}')
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog='install-dashboard', description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('domain', nargs='?', help='where it will be. Not needed for an update')
+    p.add_argument('--trust', help='only on a server that had its own proxy: what TRUST_PROXY must be. docs/dashboard.md, "Behind a proxy"')
+    args = p.parse_args(argv)
+    if os.geteuid():
+        raise UserError(f'run it as root: sudo {" ".join(sys.argv)}')
+    os.umask(0o022)
+    config = settings.load()
+    mode = doctor.mode(config)
+    first = not (HOME / '.env').exists()
+    trust = args.trust or TRUST.get(mode)
+    if first and not trust:
+        raise UserError('this server has its own proxy, so say what is in front of the dashboard: --trust proxy (one proxy), --trust 2 (a Cloudflare tunnel, then a proxy)... '
+                        'With a wrong value every visitor seems to be the same person: docs/dashboard.md, "Behind a proxy"')
+    if not first and args.trust:
+        raise UserError(f'the dashboard has its settings already: change TRUST_PROXY in {HOME / ".env"}')
+    domain = domain_of(config, args.domain)
+    if first and Docker().inspect(NAME):
+        raise UserError(f'a container named {NAME} is already here, and this script did not start it. Nothing was changed')
+    write_files(config, trust)
+    start()
+    missing = connect(config, domain)
+    answers(config, domain)
+
+    print(f'\nThe dashboard runs: https://{domain}/')
+    if missing:
+        print(f'Your routes do not define {", ".join(missing)}, so it goes without. engine/proxy/ has them.')
+    if mode == 'tunnel' and first:
+        print(f'In Cloudflare, add {domain} as a public hostname of your tunnel, to http://traefik:8080')
+    if mode == 'direct':
+        for name, why in doctor.wait_for_certificates(config, types.SimpleNamespace(domain=domain, aliases=()), 30).items():
+            print(f'{name}: {why}. The domain must point to this server. Correct the DNS, then: docker restart {config.proxy_container}')
+    if first:
+        print(f"Its password: sudo sed -n 's/^ADMIN_PASSWORD=//p' {HOME / '.env'}\n"
+              'To log in with GitHub instead, which is safer: docs/login.md.\n'
+              'To import, redeploy and roll back from it: engine/README.md, "Buttons on the dashboard".')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (UserError, StepFailed, CommandFailed) as e:
+        sys.exit(f'install-dashboard: {printable(str(e))}')
+    except KeyboardInterrupt:
+        sys.exit(130)

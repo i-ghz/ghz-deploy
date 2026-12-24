@@ -1,0 +1,11 @@
+[Unit]
+Description=Back up the sites every night
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=30min
+# A server that was off at that time makes it when it is back.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

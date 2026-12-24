@@ -1,0 +1,11 @@
+# Written by `sites connect` from /etc/sites/config.json: change the config, not this file.
+# The site's other domains: one permanent redirect to the main one, path and query kept. The app never sees them.
+http:
+  routers:
+{{aliases}}
+  middlewares:
+    {{name}}_aliases:
+      redirectRegex:
+        regex: "^https?://[^/]+/(.*)$"
+        replacement: "https://{{domain}}/${1}"
+        permanent: true

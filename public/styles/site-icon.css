@@ -1,0 +1,8 @@
+/* The icon of a site, or its first letter (ui/bricks/site-icon.js). */
+.site-icon { flex: none; width: 1.3em; height: 1.3em; border-radius: var(--r-bar); object-fit: contain; }
+.site-icon.letter { display: inline-grid; place-items: center; background: var(--share); color: var(--text-soft); font-weight: 600; line-height: 1; }
+.site-icon.letter::first-letter { font-size: .72em; }
+/* A logo without a background, as dark or as pale as the theme. */
+html[data-theme='dark'] .site-icon.dark, html:not([data-theme='dark']) .site-icon.pale { padding: 1px; background: var(--text); }
+.project > header > .site-icon { width: 32px; height: 32px; border-radius: var(--r-ctrl); }
+.project > header > .site-icon.letter { font-size: var(--title); }

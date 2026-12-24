@@ -1,0 +1,29 @@
+# The dashboard, next to the engine. Written once by engine/install-dashboard: yours to change. Its settings and its password are in .env, in this folder.
+services:
+  dashboard:
+    image: ghz-dashboard # built by engine/install-dashboard, on this server
+    pull_policy: never
+    container_name: ghz-dashboard
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DEPLOYS_DIR: /deploys
+      REQUESTS_DIR: /requests
+    volumes:
+      - ./data:/data
+      - {{deploys}}:/deploys:ro
+      # What the buttons ask for. The engine reads it only once "requests" in its config allows something.
+      - {{requests}}:/requests
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 128
+    logging: { driver: local, options: { max-size: 20m, max-file: "5" } }
+    networks: [dashboard]
+networks:
+  # Of its own: no site can reach the dashboard except through the proxy.
+  dashboard:
+    name: ghz-dashboard

@@ -1,0 +1,50 @@
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: var(--body); }
+th, td { text-align: left; padding: var(--lg) var(--md); vertical-align: middle; }
+th {
+  font-size: var(--small); font-weight: 400; color: var(--muted);
+  padding-block: var(--md); border-bottom: 1px solid var(--line);
+}
+td { border-bottom: 1px solid var(--line); color: var(--text-soft); overflow-wrap: anywhere; }
+td:first-child, td.r:last-child { font-weight: 500; color: var(--text); }
+td.r, th.r { text-align: right; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+tbody tr.click { cursor: pointer; }
+tbody tr:hover { background: color-mix(in srgb, var(--soft) 50%, var(--clear)); }
+tbody tr:focus-visible { outline-offset: calc(-1 * var(--xs)); }
+.bar { position: relative; }
+.bar::before {
+  content: ''; position: absolute; inset: var(--sm) auto var(--sm) 0; width: var(--w, 0%);
+  background: var(--share); border-radius: var(--r-bar);
+}
+.bar > span { position: relative; }
+.bar .small { display: block; font-weight: 400; color: var(--text-soft); }
+[data-block^='speed-'] td:not(:first-child) { white-space: nowrap; }
+[data-block='all-pages'] td:first-child { min-width: 10em; }
+@media (max-width: 1180px) {
+  th, td { padding-inline: var(--unit); }
+}
+@media (max-width: 900px) {
+  /* Keep the row identifier above the labelled values on narrow screens. */
+  .records, .records tbody { display: block; }
+  .records thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .records tbody tr {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--md) var(--lg);
+    padding: var(--lg) var(--unit); border-bottom: 1px solid var(--line);
+  }
+  .records tbody tr:last-child { border: 0; }
+  .records td, .records td.r { border: 0; text-align: left; padding: 0; white-space: normal; }
+  .records td:first-child { grid-column: 1 / -1; font-size: var(--font-size); }
+  .records td.bar { padding: var(--md); }
+  .records td.bar::before { inset-block: 0; }
+  .records td:not(:first-child)::before {
+    display: block; content: attr(data-label); font-size: var(--small); font-weight: 400; color: var(--muted); margin-bottom: var(--xs);
+  }
+  .records .tag { white-space: normal; }
+}
+@media (max-width: 540px) {
+  table:not(.records) { font-size: var(--small); }
+  table:not(.records) th { font-size: var(--tiny); }
+  table:not(.records) :is(th, td) { padding-inline: var(--xs); }
+  .bar > span { padding-inline: var(--unit); }
+}

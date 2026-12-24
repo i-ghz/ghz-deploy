@@ -1,0 +1,22 @@
+/* A question inside the page (ui/bricks/dialog.js), and the second factor of the password, that asks several (ui/blocks/second-factor.js). */
+body:has(.dialog[open]) { overflow: hidden; }
+.dialog {
+  width: min(460px, calc(100% - 2 * var(--edge))); max-height: calc(100svh - 2 * var(--edge)); padding: var(--xl); overflow-y: auto;
+  background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--pop-shadow); overflow-wrap: anywhere;
+}
+.dialog::backdrop { background: var(--veil); }
+.ask { display: grid; gap: var(--md); margin-top: var(--lg); color: var(--text-soft); }
+.ask p { margin: 0; }
+.ask b { color: var(--text); font-weight: 500; }
+.ask label.block { color: var(--text); }
+.ask .qr { width: 100%; max-width: 240px; margin-inline: auto; border-radius: var(--r-ctrl); }
+.ask .copy code span { display: inline-block; margin-right: 1ch; }
+.ask pre.code { columns: 2; font-size: var(--body); color: var(--text); }
+.dialog .error { margin-top: var(--lg); }
+.answers { display: flex; flex-wrap: wrap; justify-content: end; gap: var(--md); margin-top: var(--xl); }
+@media (max-width: 540px) {
+  .answers .pill { flex: 1; }
+  .ask pre.code { columns: 1; text-align: center; }
+}
+.factor { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--lg); }
+.factor p { margin: 0; }

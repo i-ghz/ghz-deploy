@@ -1,0 +1,40 @@
+# A Node server. Only the `sites` command starts and updates it: SITE_IMAGE is the release it puts in service.
+services:
+  {{service}}:
+    image: ${SITE_IMAGE:?use the sites command, not docker compose}
+    build:
+      context: ${SITE_SOURCE:-.}
+      dockerfile: {{folder}}/Dockerfile
+      secrets: [buildenv]
+    container_name: {{container}}
+    restart: unless-stopped
+    # Passes on the signal to stop: Node ignores it when it is the first process of a container.
+    init: true
+    env_file: runtime.env
+    # These win over runtime.env. The port is also in the config of the site: change both.
+    environment:
+      PORT: "{{port}}"
+      HOST: 0.0.0.0
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    # Data that must survive a deployment. With a folder it can write in, a site is not tried aside first: two versions
+    # must not write in the same data. Create the folder and give it to the user above.
+    # volumes:
+    #   - {{folder}}/data:/app/data
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 256
+    # Without it, Docker may keep all that the app prints, up to a full disk.
+    logging: { driver: local, options: { max-size: 20m, max-file: "5" } }
+    networks: [edge]
+secrets:
+  buildenv:
+    file: {{folder}}/build.env
+networks:
+  edge:
+    external: true
+    name: {{network}}

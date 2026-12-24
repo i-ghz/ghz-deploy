@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""The `sites` command. Everything is in ../sites, one file per job."""
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+
+from sites.cli import main  # noqa: E402
+
+sys.exit(main())

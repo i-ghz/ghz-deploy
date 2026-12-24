@@ -1,0 +1,27 @@
+# Written by `sites connect` from /etc/sites/config.json: change the config, not this file.
+# A preview: nobody sees it without the password, no search engine lists it, and no CDN keeps a copy of it.
+http:
+  routers:
+    {{name}}:
+      rule: "Host(`{{domain}}`)"
+      middlewares: [{{name}}_private, {{middlewares}}, {{name}}_access]
+      service: {{name}}
+  middlewares:
+    {{name}}_private:
+      headers:
+        customResponseHeaders:
+          X-Robots-Tag: "noindex, nofollow"
+          # A CDN keeps scripts and images by their name, then gives them to anyone: these win over what the app says.
+          Cache-Control: "private, no-cache"
+          CDN-Cache-Control: ""
+          Cloudflare-CDN-Cache-Control: ""
+          Surrogate-Control: ""
+    {{name}}_access:
+      basicAuth:
+        realm: "Preview"
+        removeHeader: true # the app never receives the password
+        users: ["{{access}}"]
+  services:
+    {{name}}:
+      loadBalancer:
+        servers: [{ url: "http://{{container}}:{{port}}" }]

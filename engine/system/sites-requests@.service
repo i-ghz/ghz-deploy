@@ -1,0 +1,15 @@
+[Unit]
+Description=Do one thing that was asked on the dashboard
+After=network-online.target docker.service
+Wants=network-online.target
+# How it ended is in requests.json and in the journal: systemd does not have to remember each one.
+CollectMode=inactive-or-failed
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/sites requests %i
+Nice=5
+# Like sites-poll.service: a build may be long, and has time to put the old version back when it is stopped.
+TimeoutStartSec=3600
+TimeoutStopSec=300
+KillMode=mixed
