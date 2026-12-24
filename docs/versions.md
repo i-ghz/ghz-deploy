@@ -2,6 +2,8 @@
 
 What changed in each version is in [CHANGELOG.md](../CHANGELOG.md). A version is a tag of this repository, such as `v0.1.0`. Its number is written in one place, `version` in `package.json`.
 
+This project was published once, as version 0.1.0. The next versions are the ones that you make in your copy: `git pull` below brings what it holds.
+
 While the first number is 0, the second one goes up when an update asks something from you, and the third one when it does not.
 What it asks is written first in the changelog, under "Before you update".
 

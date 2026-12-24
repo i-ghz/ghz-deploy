@@ -1,8 +1,6 @@
-# Contributing
+# Work on your copy
 
-Report a bug or suggest a change with an issue. For a security problem, read [SECURITY.md](SECURITY.md) first: it is reported in private.
-
-A small correction can come as a pull request at once. For anything larger, open an issue first, so that we agree on it before you write it. A good change can still be refused: this project stays small on purpose, so that people can build their own on top of it.
+This repository does not change any more: nobody reads issues or pull requests here. [Fork it](https://github.com/i-ghz/ghz-deploy/fork), or make a repository of your own from it, private if you want. The [MIT license](LICENSE) allows both. What follows is how the project was made, and it goes on working in your copy.
 
 ## What you need
 
@@ -22,31 +20,27 @@ The browser tests need Playwright. `npm run check` skips them, and says so, when
 3. Add a test that fails without your change. A security rule always needs one.
 4. Run `npm run check` until it ends with "Good.". When something visible changes, look at it in the demo, in dark and light, on a wide screen and at 390 px.
 5. Add a line to [CHANGELOG.md](CHANGELOG.md), under "Unreleased", when the person who runs the project will notice the change. Change the README or the page in `docs/` when it is no longer true.
-6. In the pull request, say what changes for that person, how you tried it, and what you could not try.
+6. In the pull request, say what changes for that person, how you tried it, and what you could not try. The template asks for it.
 
-The tests start no container and change nothing on the machine. What Docker, Traefik, systemd and the firewall really do is only seen on a server. If your change touches one of them and you have no server, say so: it does not close your pull request, but someone has to look before it is merged.
+The tests start no container and change nothing on the machine. What Docker, Traefik, systemd and the firewall really do is only seen on a server. If a change touches one of them, look at it on a server before you merge it.
 
 Use made-up names, `example.com` and `example.org` in code, tests and screenshots. `npm run check:public` looks for email addresses, public IP addresses, home folders and keys. It does not read pictures.
 
 ## With a coding agent
 
-The project is laid out for it. You answer for what you send: read the whole diff, run it, and be ready to explain each line. Say what you tried yourself.
+The project is laid out for it. Read the whole diff before you merge it: the engine runs as root on your server.
 
 ## What GitHub runs
 
-Each pull request to `main` runs [the same check](.github/workflows/check.yml) on Ubuntu 24.04 with the browser tests, on Node 22.13 and 24, then starts the Docker image and has systemd read the units. A first contribution waits for a maintainer to allow the run.
+Each pull request to `main` runs [the same check](.github/workflows/check.yml) on Ubuntu 24.04 with the browser tests, on Node 22.13 and 24, then starts the Docker image and has systemd read the units. A fork has it turned off until you allow it in its Actions tab. It never ran in this repository, so its first run in yours can need a correction.
 
 ## Licenses
 
-By contributing, you agree that your work is published under the [MIT license](LICENSE).
-
-The project ships no font and no icon set: it uses the fonts of the device, and its icons are paths in `public/ui/bricks/icon.js`. The only files that come from someone else are the public keys of GitHub, in `engine/github/`. If you add a file, an icon or a piece of code that is not yours, name its source and its license in the pull request, and add the text that the license requires in the same change.
+The project ships no font and no icon set: it uses the fonts of the device, and its icons are paths in `public/ui/bricks/icon.js`. The only files that come from someone else are the public keys of GitHub, in `engine/github/`. If you publish your copy, keep the [license](LICENSE), and add the one of each file, icon or piece of code that is not yours.
 
 ## Release a version
 
-For maintainers.
-
-1. In a pull request, set `version` in `package.json`, and turn "Unreleased" in the changelog into that version and its date: `## 0.2.0 (2027-01-31)`. What people have to do goes first, under "Before you update". A test compares the two files.
+1. In a pull request, set `version` in `package.json`, and turn "Unreleased" in the changelog into that version and its date: `## 0.2.0 (2027-01-31)`. What the people who run it have to do goes first, under "Before you update". A test compares the two files.
 2. Once it is merged:
 
    ```sh

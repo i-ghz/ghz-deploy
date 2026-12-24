@@ -4,6 +4,8 @@ GHZ Deploy puts your websites online on one server that you rent. Merge a pull r
 
 It is what Vercel does for a site, on a machine of yours. The code is small enough to read, and laid out so that [a coding agent can change it](#build-on-it-with-a-coding-agent): take it as it is, or as a base for your own. No npm package, no pip package, no build step.
 
+It was published once, and nobody maintains it: no fix will come, and nobody answers questions here. Fork it, and carry on from your copy. Before you put it on a server, read [what stays yours to update](SECURITY.md#what-stays-yours-to-update).
+
 ![The first page: every project, its last deployment and its visitors](docs/screenshots/projects.png)
 
 - [Try it](#try-it) in a minute, on your computer
@@ -146,11 +148,9 @@ These parts have tests, and were not tried yet:
 - A GitHub App on a server that was just installed.
 - Alerts with real Telegram, Discord, Slack and email accounts. `sudo sites alerts test` sends one: do it before you count on them.
 - Restoring everything on a new server, and sending the backups elsewhere with `after-backup`. Try both before the day you need them: [Backups](engine/README.md#backups).
-- The check of this repository on the machines of GitHub (`.github/workflows/check.yml`). Until then the tests are run by hand before each version.
+- The check on the machines of GitHub (`.github/workflows/check.yml`). The tests were run on a Mac.
 - The dashboard and the script of the visits in Safari and Firefox: the tests use Chromium.
 - The previews of a site whose build reads a folder of the server.
-
-If you use one of them, an issue that says how it went is welcome, also when it worked.
 
 Limits to know before you choose this project:
 
@@ -175,6 +175,6 @@ The others are in [what the dashboard does not protect](docs/dashboard-security.
 | [docs/troubleshooting.md](docs/troubleshooting.md) | when something does not work |
 | [docs/versions.md](docs/versions.md) | update, go back, what you can rely on |
 
-A question or a bug: [open an issue](https://github.com/i-ghz/ghz-deploy/issues). A vulnerability: [SECURITY.md](SECURITY.md), in private. A change: [CONTRIBUTING.md](CONTRIBUTING.md). The project is small, so an answer can take a while.
+What must stay safe in your copy, and what you have to update yourself: [SECURITY.md](SECURITY.md). How to change it: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 [MIT](LICENSE) license.

@@ -12,4 +12,4 @@ What the engine protects is in [engine/README.md](../engine/README.md#security).
 - Before consent, two people with the same address and the same browser count as one visitor. Once they accept, each has an id of its own.
 - It runs as one process on one SQLite file. On a laptop, with a million events over 90 days, the 90 day report takes about two seconds, and a hit about 0.1 ms. Reports are computed in a thread of their own, one at a time, so hits do not wait for them. A report that took time is kept for up to a minute. One that would need too much memory gives an error, and the server goes on. For the overview that is past about a million visitors in its period, which made-up visits from many addresses can reach in a few hours: choose a period without them. At most 50 reports wait for their turn, and the next one gets a 503.
 
-To report a vulnerability, see [SECURITY.md](../SECURITY.md).
+What has to be updated by you, and what must stay true when you change the code: [SECURITY.md](../SECURITY.md).

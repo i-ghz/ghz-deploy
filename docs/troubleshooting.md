@@ -74,4 +74,4 @@ Redeploy, roll back and import are off until you allow them on the server: [Butt
 
 ## Still stuck
 
-[Open an issue](https://github.com/i-ghz/ghz-deploy/issues) with the version (`sudo sites --version`), what you typed and what came back. Read the text before you send it, and take out your domains, addresses and names. For a security problem, read [SECURITY.md](../SECURITY.md) instead.
+Nobody answers questions about this project, but its documents are written for coding agents. Open your copy in one, and give it what you typed, what came back, and the answer of `sudo sites doctor`. Take out your domains, addresses and names first.

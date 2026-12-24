@@ -1,26 +1,16 @@
 # Security
 
-## Report a problem
+Nobody maintains this project. It was published once, as a base to build on: there is nobody to receive a report here, and no fix will come. The copy that you run is yours to look after. If you find a flaw, correct it there, with a test that fails without the correction.
 
-Report it in private, on GitHub: open the Security tab of this repository, then "Report a vulnerability". Only the maintainers can read what you write there. If the button is missing, open an issue that only says you have something to report, without any detail.
+## What stays yours to update
 
-Write:
+- Traefik and cloudflared are fixed to one exact version, so they never change by themselves. Follow their releases. To take a new one, change the `image:` line, with its digest, in `/opt/proxy/compose.yml` or `/opt/tunnel/compose.yml` on the server, then type `sudo docker compose -f /opt/proxy/compose.yml up -d` (or the other file). The sites stop answering for a few seconds.
+- Node and nginx, under your sites and the dashboard: `sudo docker pull node:24-alpine` and `sudo docker pull nginx:stable-alpine-slim`, then `sudo sites redeploy <site>`, and `install-dashboard` again.
+- Ubuntu and Docker: the scripts leave the updates of the system to you.
 
-- the version or the commit you use, and which part: the dashboard, the tracker or the engine
-- the steps, from a fresh installation if you can
-- what someone could do with it, and what they need to have first
+## What must stay true
 
-Use made-up data in place of real visitors, keys and addresses. Try it on your own server only.
-
-## What we do with it
-
-We tell you on the same page whether we could reproduce the problem, and what we intend to do. When it is real, the fix comes in a new version, with an advisory that explains it and names you, if you want that.
-
-There is no bounty, and we cannot promise a date. Fixes are made for the latest version only, on `main` until the first one is released.
-
-## What counts
-
-Anything that breaks a protection these documents promise. For instance:
+These documents promise protections. None of the following should be possible, before or after your changes:
 
 - reading or changing something in the dashboard without being logged in, or making the browser of a logged-in person do it from another site
 - a commit title, a branch, a log or a visit that runs code in the dashboard, or that gets out of its place in a command
@@ -32,17 +22,11 @@ Anything that breaks a protection these documents promise. For instance:
 - the tracker keeping something on a device before consent when the site asked it to wait, or an IP address stored with a visit
 - someone without an account who stops the server with a few requests
 
-## What does not
+## What it does not protect
 
-These are limits that we know and have written down. Tell us if one of them is wrong or badly explained.
+These limits are known and written down:
 
 - [What the dashboard does not protect](docs/dashboard-security.md)
 - [What the engine does not protect](engine/README.md#limits), [what previews open](engine/README.md#what-previews-open) and [what the buttons open](engine/README.md#what-the-buttons-open)
 
 In short: whoever can merge runs code on the server, whoever can push a branch does too once previews are on, root and the `docker` group read everything, and anyone can send made-up visits.
-
-Also out of scope:
-
-- a flaw in Docker, Traefik, Node, Python or Linux: report it to them. Tell us when our settings make it worse
-- a flaw in a site that you deploy
-- the output of a scanner without a way to use what it found
